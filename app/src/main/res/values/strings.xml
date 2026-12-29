@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Voice Gesture Control</string>
+    <string name="service_description">Lets this app tap, scroll and press Back or Home for you, driven by your voice and hand gestures.</string>
+</resources>
