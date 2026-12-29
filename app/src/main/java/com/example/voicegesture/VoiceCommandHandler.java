@@ -1,25 +1,43 @@
 package com.example.voicegesture;
 
+import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class VoiceCommandHandler {
 
     private final Context context;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    // Words that mean "open", in English and Hindi
     private final String[] openWords = {"open ", "launch "};
     private final String[] openSuffixes = {" kholo", " खोलो", " खोल दो", " खोलें", " चालू करो"};
-
-    // Hindi spellings of common apps, so "व्हाट्सऐप खोलो" finds WhatsApp
     private final Map<String, String> hindiAppNames = new HashMap<>();
+
+    private static final Pattern YT_SEARCH_EN = Pattern.compile(
+            "^(?:search|play|find)\s+(.+?)\s+(?:on|in)\s+youtube$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern YT_PREFIX_EN = Pattern.compile(
+            "^youtube\s+(?:search|play)\s+(.+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern YT_SEARCH_HI = Pattern.compile(
+            "^(?:youtube|यूट्यूब)\s+(?:par|पर|mein|में)\s+(.+?)\s+(?:search|खोजो|सर्च|चलाओ).*$",
+            Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern CHROME_SEARCH_EN = Pattern.compile(
+            "^(?:search|find|google)\s+(.+?)\s+(?:on|in)\s+(?:chrome|google|browser)$",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern GOOGLE_PREFIX = Pattern.compile(
+            "^(?:google|chrome)\s+search\s+(.+)$", Pattern.CASE_INSENSITIVE);
 
     public VoiceCommandHandler(Context context) {
         this.context = context;
@@ -44,13 +62,67 @@ public class VoiceCommandHandler {
         hindiAppNames.put("प्ले स्टोर", "play store");
     }
 
-    // Returns a short message describing what was done
-    public String handle(String raw) {
-        String text = raw.toLowerCase(Locale.ROOT).trim();
+    public String handle(String raw, float cursorX, float cursorY) {
+        String original = raw.trim();
+        String text = original.toLowerCase(Locale.ROOT);
         ControlAccessibilityService svc = ControlAccessibilityService.instance;
         if (svc == null) return "Turn on accessibility control first";
 
-        // Open an app: "open whatsapp", "whatsapp kholo", "व्हाट्सऐप खोलो"
+        String ytQuery = matchGroup(YT_SEARCH_EN, original);
+        if (ytQuery == null) ytQuery = matchGroup(YT_PREFIX_EN, original);
+        if (ytQuery == null) ytQuery = matchGroup(YT_SEARCH_HI, original);
+        if (ytQuery != null && !ytQuery.isEmpty()) {
+            return searchOnYouTube(svc, ytQuery.trim());
+        }
+
+        String webQuery = matchGroup(CHROME_SEARCH_EN, original);
+        if (webQuery == null) webQuery = matchGroup(GOOGLE_PREFIX, original);
+        if (webQuery != null && !webQuery.isEmpty()) {
+            boolean preferChrome = text.contains("chrome");
+            return searchOnWeb(webQuery.trim(), preferChrome);
+        }
+
+        if (text.startsWith("type ")) {
+            return typeText(svc, original.substring(5).trim(), true);
+        } else if (text.startsWith("write ")) {
+            return typeText(svc, original.substring(6).trim(), true);
+        } else if (text.startsWith("लिखो ")) {
+            return typeText(svc, original.substring(5).trim(), true);
+        } else if (text.endsWith(" लिखो")) {
+            return typeText(svc, original.substring(0, original.length() - 5).trim(), true);
+        } else if (has(text, "clear text", "delete text", "टेक्स्ट साफ करो")) {
+            return svc.clearFocusedField() ? "Cleared text" : "No text field focused";
+        } else if (text.equals("send") || text.equals("press enter") || text.equals("submit")
+                || text.equals("send message") || text.equals("भेजो") || text.equals("भेजें")) {
+            return svc.submitFocusedInput() ? "Submitted" : "Could not find Send/Enter";
+        } else if (text.startsWith("send ")) {
+            String msg = original.substring(5).trim();
+            if (svc.typeIntoFocusedField(msg, false)) {
+                mainHandler.postDelayed(svc::submitFocusedInput, 250);
+                return "Sending: " + msg;
+            }
+            return "Focus a message box first";
+        }
+
+        if (text.startsWith("search ")) {
+            String query = original.substring(7).trim();
+            if (!query.isEmpty()) {
+                if (svc.typeIntoFocusedField(query, false)) {
+                    mainHandler.postDelayed(svc::submitFocusedInput, 250);
+                    return "Searching: " + query;
+                }
+                return searchOnWeb(query, false);
+            }
+        }
+
+        if (text.equals("left click") || text.equals("click here")) {
+            svc.tapAt(cursorX, cursorY);
+            return "Left click";
+        } else if (text.equals("right click") || text.equals("long press")) {
+            svc.longPressAt(cursorX, cursorY);
+            return "Right click";
+        }
+
         for (String w : openWords) {
             if (text.startsWith(w)) {
                 return openByName(svc, text.substring(w.length()).trim());
@@ -91,14 +163,76 @@ public class VoiceCommandHandler {
             svc.tapCenter();
             return "Tap";
         } else if (text.startsWith("click on ") || text.startsWith("tap on ")) {
-            return clickTarget(svc, text.substring(text.indexOf(" on ") + 4).trim());
+            return clickTarget(svc, original.substring(text.indexOf(" on ") + 4).trim());
         } else if (text.endsWith(" पर क्लिक करो")) {
-            return clickTarget(svc, text.substring(0, text.length() - " पर क्लिक करो".length()).trim());
+            return clickTarget(svc, original.substring(0, original.length() - " पर क्लिक करो".length()).trim());
         } else if (text.endsWith(" दबाओ")) {
-            return clickTarget(svc, text.substring(0, text.length() - " दबाओ".length()).trim());
+            return clickTarget(svc, original.substring(0, original.length() - " दबाओ".length()).trim());
         }
 
-        return "Did not understand: " + text;
+        return "Heard: " + original;
+    }
+
+    private String typeText(ControlAccessibilityService svc, String content, boolean append) {
+        if (content.isEmpty()) return "Nothing to type";
+        return svc.typeIntoFocusedField(content, append)
+                ? "Typed: " + content
+                : "No focused text box found";
+    }
+
+    private String searchOnYouTube(ControlAccessibilityService svc, String query) {
+        if ("com.google.android.youtube".equals(svc.getForegroundPackageName())) {
+            if (svc.typeIntoFocusedField(query, false)) {
+                mainHandler.postDelayed(svc::submitFocusedInput, 250);
+                return "YouTube search: " + query;
+            }
+        }
+
+        try {
+            Intent ytSearch = new Intent(Intent.ACTION_SEARCH);
+            ytSearch.setPackage("com.google.android.youtube");
+            ytSearch.putExtra(SearchManager.QUERY, query);
+            ytSearch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(ytSearch);
+            return "YouTube: " + query;
+        } catch (Exception ignored) {
+            try {
+                Uri uri = Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query));
+                Intent fallback = new Intent(Intent.ACTION_VIEW, uri);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(fallback);
+                return "YouTube: " + query;
+            } catch (Exception e) {
+                return "Could not open YouTube";
+            }
+        }
+    }
+
+    private String searchOnWeb(String query, boolean preferChrome) {
+        Uri uri = Uri.parse("https://www.google.com/search?q=" + Uri.encode(query));
+        if (preferChrome) {
+            try {
+                Intent chrome = new Intent(Intent.ACTION_VIEW, uri);
+                chrome.setPackage("com.android.chrome");
+                chrome.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(chrome);
+                return "Chrome: " + query;
+            } catch (Exception ignored) {
+            }
+        }
+        try {
+            Intent web = new Intent(Intent.ACTION_VIEW, uri);
+            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(web);
+            return "Search: " + query;
+        } catch (Exception e) {
+            return "Could not open browser";
+        }
+    }
+
+    private String matchGroup(Pattern pattern, String input) {
+        Matcher m = pattern.matcher(input);
+        return m.matches() ? m.group(1) : null;
     }
 
     private boolean has(String text, String... phrases) {

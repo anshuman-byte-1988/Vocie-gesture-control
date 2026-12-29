@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/surface_card"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/surface_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hand Gesture Mouse Controls"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="5dp"
+                    android:text="• Pinch + Move (thumb &amp; index tips close): Move the virtual on-screen mouse cursor smoothly.\n\n• Double Pinch (two quick pinches): Perform a Left Click (single tap) at the cursor position.\n\n• Punch / Closed Fist: Perform a Right Click (long press / context menu) at the cursor position.\n\n• Punch / Closed Fist + Move: Hold Right Click and drag/move continuously across the screen until you open your hand.\n\n• Open Palm (hold briefly): Pause or resume gesture &amp; voice actions."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/surface_card"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/surface_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Global Voice Typing &amp; Smart Actions"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="5dp"
+                    android:text="• Voice Typing: Tap or focus any text box and say:\n  &quot;type Hello how are you&quot; / &quot;write good morning&quot; / &quot;लिखो नमस्ते&quot;\n\n• Edit &amp; Send:\n  &quot;clear text&quot; / &quot;press enter&quot; / &quot;send&quot;\n\n• YouTube Search:\n  &quot;search lo-fi music on YouTube&quot;\n  &quot;play cricket highlights on YouTube&quot;\n  &quot;YouTube par coding tutorial search karo&quot;\n\n• Chrome / Google Search:\n  &quot;search weather today on Chrome&quot;\n  &quot;search Android accessibility on Google&quot;\n\n• General Navigation (English &amp; Hindi):\n  &quot;open WhatsApp&quot; / &quot;व्हाट्सऐप खोलो&quot;\n  &quot;go back&quot; / &quot;पीछे जाओ&quot;  |  &quot;go home&quot; / &quot;होम&quot;\n  &quot;scroll down&quot; / &quot;नीचे&quot;  |  &quot;scroll up&quot; / &quot;ऊपर&quot;\n  &quot;swipe left&quot; / &quot;बाएं&quot;  |  &quot;swipe right&quot; / &quot;दाएं&quot;\n  &quot;click on Send&quot; / &quot;Send पर क्लिक करो&quot;\n  &quot;left click&quot; / &quot;right click&quot; (at virtual cursor)\n  &quot;notifications&quot; / &quot;stop listening&quot;"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>

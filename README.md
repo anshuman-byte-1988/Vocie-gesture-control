@@ -1,17 +1,21 @@
-# Voice Gesture Control (Android, Java)
+# Voice Gesture Control v2.0 (Android, Java 17)
 
-Control your Android phone using **hand gestures** (MediaPipe Hand Landmarker) and **Hindi/English voice commands** via an Accessibility Service and floating camera overlay.
+Hands-free Android phone control powered by **CameraX + MediaPipe HandLandmarker + AccessibilityService + Material 3 DayNight**.
 
-## Build the APK on GitHub (No PC needed)
+## Key Features
+- **Material 3 DayNight UI + Navigation Drawer**: Home & Permissions, Guidance, Settings (Theme override, Cursor Sensitivity & Responsiveness, Voice Language), About, and Privacy & Terms.
+- **Smart Camera Auto-Off**: Turning OFF Hand Gestures immediately calls `cameraProvider.unbindAll()`, removes the camera preview & cursor overlays, and closes the MediaPipe landmarker.
+- **Virtual Mouse Hand Gestures**:
+  - **Pinch + Move**: Smooth on-screen cursor movement
+  - **Double Pinch**: Left Click (tap at cursor)
+  - **Punch / Closed Fist**: Right Click (long press)
+  - **Punch / Closed Fist + Move**: Hold Right Click & drag/move continuously
+  - **Open Palm**: Pause / Resume
+- **Global Voice Control & Typing**:
+  - Type into any focused text field (`type ...`, `write ...`, `लिखो ...`, `clear text`, `send`)
+  - Smart app actions (`search [topic] on YouTube`, `search [topic] on Chrome/Google`)
+  - Full English & Hindi navigation commands
 
-1. Unzip this archive.
-2. Create a new GitHub repository and upload all extracted files/folders (including the hidden `.github/workflows/build.yml` file) to the root of the repository.
-3. Open the **Actions** tab in GitHub, select **Build APK**, and click **Run workflow** (or wait for the automatic build triggered on push).
-4. Once finished (~5 minutes), open the completed workflow run and download **VoiceGestureControl-apk** from **Artifacts**.
-5. Unzip the downloaded artifact and install `app-debug.apk` on your Android phone (Android 8.0 / API 26+).
-
-## First-Time Setup on Phone
-
-1. Tap **1. Allow camera, microphone and overlay** and grant all requested permissions.
-2. Tap **2. Turn on accessibility control** and enable **Voice Gesture Control** in Accessibility settings.
-3. Tap **3. Start**.
+## Build APK via GitHub Actions
+1. Replace/upload all files from this ZIP into your GitHub repository (keep `.github/workflows/build.yml`).
+2. Open the **Actions** tab -> **Build APK** -> download **VoiceGestureControl-apk** from **Artifacts**.
